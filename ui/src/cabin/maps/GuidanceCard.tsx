@@ -150,7 +150,7 @@ export function GuidanceCard({ variant }: { variant: 'widget' | 'banner' }) {
       <div className={`guidance-then-slot${shown.then && !closing ? ' open' : ''}`}>
         <div className="guidance-then-clip">
           <div className="guidance-then">
-            <span>{text.then}</span>
+            <span className="guidance-copy">{text.then}</span>
             {thenShown && <ManeuverGlyph step={thenShown} size={30} />}
             {nextLanes && <LaneStrip lanes={nextLanes} mini />}
           </div>

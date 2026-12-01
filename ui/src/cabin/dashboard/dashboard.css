@@ -114,6 +114,7 @@
 }
 
 .widget-slot.open:has(> .guidance-widget) {
+  flex-grow: var(--icon-scale, 1);
   min-height: min-content;
 }
 

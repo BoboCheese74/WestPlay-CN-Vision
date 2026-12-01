@@ -87,6 +87,7 @@ import { INITIAL_POWER, power, type PowerEvent, type PowerState } from './power'
 import { DEFAULT_REFRESH_RATE, isRefreshRate, type RefreshRate } from './refreshRate'
 import { isScreenLayoutId, type ScreenLayoutId } from './screen'
 import { DEFAULT_TEXT_SIZE, STEPS_ADDED_BELOW, toTextSize } from './textSize'
+import { DEFAULT_ICON_SIZE, toIconSize } from './iconSize'
 
 /**
  * The Dashboard's widgets the player can turn off (turn-by-turn always shows while there's a route). The two
@@ -142,6 +143,8 @@ interface CabinState {
   hours24: boolean
   /** The apps' text size, a step of `TEXT_SIZES` (Settings › Appearance › Text Size). */
   textSize: number
+  /** An icon-size step relative to the screen profile, shared across vehicles. */
+  iconSize: number
   /** Every glass surface flat and solid, nothing behind it showing through (Settings › Appearance, as iOS's
    * Accessibility one; owner 2026-11-16: "make the sidebar and any liquid glass element flat"). */
   reduceTransparency: boolean
@@ -203,6 +206,7 @@ interface CabinState {
   setMapGrows(on: boolean): void
   setHours24(on: boolean): void
   setTextSize(step: number): void
+  setIconSize(step: number): void
   setReduceTransparency(on: boolean): void
   /** One band of the curve, set in Settings › Equalizer (choosing Custom): played by every player, and kept with
    * WestPlay's settings. */
@@ -253,6 +257,7 @@ type Persisted = Pick<
   | 'mapGrows'
   | 'hours24'
   | 'textSize'
+  | 'iconSize'
   | 'reduceTransparency'
   | 'trafficLights'
   | 'zoomWithSpeed'
@@ -278,6 +283,7 @@ export const useCabin = create<CabinState>()(
       mapGrows: true,
       hours24: true,
       textSize: DEFAULT_TEXT_SIZE,
+      iconSize: DEFAULT_ICON_SIZE,
       reduceTransparency: false,
       trafficLights: true,
       oemMode: 'auto',
@@ -326,6 +332,7 @@ export const useCabin = create<CabinState>()(
       setMapGrows: (mapGrows) => set({ mapGrows }),
       setHours24: (hours24) => set({ hours24 }),
       setTextSize: (step) => set({ textSize: toTextSize(step) }),
+      setIconSize: (step) => set({ iconSize: toIconSize(step) }),
       setReduceTransparency: (reduceTransparency) => set({ reduceTransparency }),
       setEqualizerBand: (band, db) => {
         const equalizer = toEqualizer({ ...useCabin.getState().equalizer, [band]: db })
@@ -407,6 +414,7 @@ export const useCabin = create<CabinState>()(
         mapGrows: state.mapGrows,
         hours24: state.hours24,
         textSize: state.textSize,
+        iconSize: state.iconSize,
         reduceTransparency: state.reduceTransparency,
         trafficLights: state.trafficLights,
         zoomWithSpeed: state.zoomWithSpeed,
@@ -459,6 +467,7 @@ function sanitize(stored: Partial<Persisted> | undefined): Partial<Persisted> {
   if (typeof stored.mapGrows === 'boolean') result.mapGrows = stored.mapGrows
   if (typeof stored.hours24 === 'boolean') result.hours24 = stored.hours24
   if (stored.textSize !== undefined) result.textSize = toTextSize(stored.textSize)
+  if (stored.iconSize !== undefined) result.iconSize = toIconSize(stored.iconSize)
   if (typeof stored.reduceTransparency === 'boolean') result.reduceTransparency = stored.reduceTransparency
   if (typeof stored.trafficLights === 'boolean') result.trafficLights = stored.trafficLights
   if (typeof stored.zoomWithSpeed === 'boolean') result.zoomWithSpeed = stored.zoomWithSpeed
